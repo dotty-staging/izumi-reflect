@@ -151,7 +151,7 @@ object LightTypeTagRef extends LTTOrdering {
     LightTypeTagInheritance.tpeObject
   )
 
-  def maybeIntersection(refs0: Iterator[_ <: LightTypeTagRef]): AppliedReference = {
+  def maybeIntersection(refs0: Iterator[? <: LightTypeTagRef]): AppliedReference = {
     val refs = refs0.flatMap(_.decompose).toSet // flatten nested intersections
     if (refs.size == 1) {
       refs.head
@@ -167,7 +167,7 @@ object LightTypeTagRef extends LTTOrdering {
     }
   }
 
-  def maybeUnion(refs0: Iterator[_ <: LightTypeTagRef]): AppliedReference = {
+  def maybeUnion(refs0: Iterator[? <: LightTypeTagRef]): AppliedReference = {
     val refs = refs0.flatMap(_.decomposeUnion).toSet // flatten nested unions
     val normalized = refs - LightTypeTagInheritance.tpeNothing
     val superTypes = normalized.intersect(ignored)
@@ -188,8 +188,8 @@ object LightTypeTagRef extends LTTOrdering {
     }
   }
 
-  def maybeIntersection(r: Set[_ <: LightTypeTagRef]): AppliedReference = maybeIntersection(r.iterator)
-  def maybeUnion(r: Set[_ <: LightTypeTagRef]): AppliedReference = maybeUnion(r.iterator)
+  def maybeIntersection(r: Set[? <: LightTypeTagRef]): AppliedReference = maybeIntersection(r.iterator)
+  def maybeUnion(r: Set[? <: LightTypeTagRef]): AppliedReference = maybeUnion(r.iterator)
 
   sealed trait AppliedNamedReference extends AppliedReferenceExceptIntersection with AppliedReferenceExceptUnion {
     def asName: NameReference

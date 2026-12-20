@@ -12,7 +12,7 @@ private[macrortti] trait LTTOrdering {
 
   @inline private[macrortti] final def OrderingRefinementDeclInstance: Ordering[RefinementDecl] = OrderingRefinementDecl
 
-  private[macrortti] def refSetToSortedArray[T <: AbstractReference](set: Set[_ <: T]): Array[T] = {
+  private[macrortti] def refSetToSortedArray[T <: AbstractReference](set: Set[? <: T]): Array[T] = {
     @inline implicit def OrderingInstance: Ordering[AbstractReference] = LightTypeTagRef.OrderingAbstractReferenceInstance
 
     val array: Array[AbstractReference] = set.toArray

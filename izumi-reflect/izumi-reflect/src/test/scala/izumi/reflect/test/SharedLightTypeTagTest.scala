@@ -388,55 +388,55 @@ abstract class SharedLightTypeTagTest extends TagAssertions {
     }
 
     "wildcards are supported" in {
-      assertDifferent(LTT[Set[_]], LTT[Set[Any]])
-      assertChild(LTT[Set[Int]], LTT[Set[_]])
-      assertNotChild(LTT[Set[_]], LTT[Set[Int]])
-      assertChild(LTT[Set[Any]], LTT[Set[_]])
-      assertNotChild(LTT[Set[_]], LTT[Set[Any]])
+      assertDifferent(LTT[Set[?]], LTT[Set[Any]])
+      assertChild(LTT[Set[Int]], LTT[Set[?]])
+      assertNotChild(LTT[Set[?]], LTT[Set[Int]])
+      assertChild(LTT[Set[Any]], LTT[Set[?]])
+      assertNotChild(LTT[Set[?]], LTT[Set[Any]])
 
-      assertDifferent(LTT[List[_]], LTT[List[Any]])
-      assertChild(LTT[List[Int]], LTT[List[_]])
-      assertNotChild(LTT[List[_]], LTT[List[Int]])
-      assertChild(LTT[List[Any]], LTT[List[_]])
-      assertChild(LTT[List[_]], LTT[List[Any]])
+      assertDifferent(LTT[List[?]], LTT[List[Any]])
+      assertChild(LTT[List[Int]], LTT[List[?]])
+      assertNotChild(LTT[List[?]], LTT[List[Int]])
+      assertChild(LTT[List[Any]], LTT[List[?]])
+      assertChild(LTT[List[?]], LTT[List[Any]])
 
-      assertDifferent(LTT[Int => Int], LTT[_ => Int])
-      assertChild(LTT[Int => Int], LTT[_ => Int])
-      assertChild(LTT[_ => Int], LTT[Int => Int]) // incorrect but whatever
+      assertDifferent(LTT[Int => Int], LTT[? => Int])
+      assertChild(LTT[Int => Int], LTT[? => Int])
+      assertChild(LTT[? => Int], LTT[Int => Int]) // incorrect but whatever
     }
 
     "wildcards with bounds are supported" in {
-      assertDifferent(LTT[Option[W1]], LTT[Option[_ <: W1]])
-      assertDifferent(LTT[Option[H2]], LTT[Option[_ >: H4 <: H2]])
-      assertDifferent(LTT[Option[Any]], LTT[Option[_ >: H4]])
+      assertDifferent(LTT[Option[W1]], LTT[Option[? <: W1]])
+      assertDifferent(LTT[Option[H2]], LTT[Option[? >: H4 <: H2]])
+      assertDifferent(LTT[Option[Any]], LTT[Option[? >: H4]])
     }
 
     "generate tags for wildcards with type boundaries" in {
-      assertDifferent(LTT[Option[W1]], LTT[Option[_ <: W1]])
-      assertChild(LTT[Option[W1]], LTT[Option[_ <: W1]])
-      assertChild(LTT[Option[W2]], LTT[Option[_ <: W1]])
-      assertNotChild(LTT[Option[W2]], LTT[Option[_ <: I1]])
+      assertDifferent(LTT[Option[W1]], LTT[Option[? <: W1]])
+      assertChild(LTT[Option[W1]], LTT[Option[? <: W1]])
+      assertChild(LTT[Option[W2]], LTT[Option[? <: W1]])
+      assertNotChild(LTT[Option[W2]], LTT[Option[? <: I1]])
 
-      assertChild(LTT[Option[_ <: W2]], LTT[Option[W1]])
-      assertChild(LTT[Option[_ <: W2]], LTT[Option[W2]])
-      assertNotChild(LTT[Option[_ <: I1]], LTT[Option[W2]])
+      assertChild(LTT[Option[? <: W2]], LTT[Option[W1]])
+      assertChild(LTT[Option[? <: W2]], LTT[Option[W2]])
+      assertNotChild(LTT[Option[? <: I1]], LTT[Option[W2]])
 
-      assertChild(LTT[Option[H3]], LTT[Option[_ >: H4 <: H2]])
-      assertNotChild(LTT[Option[H1]], LTT[Option[_ >: H4 <: H2]])
+      assertChild(LTT[Option[H3]], LTT[Option[? >: H4 <: H2]])
+      assertNotChild(LTT[Option[H1]], LTT[Option[? >: H4 <: H2]])
 
       assertTypeError("val o: Option[H3] = None: Option[_ >: H4 <: H2]")
-      assertNotChild(LTT[Option[_ >: H4 <: H2]], LTT[Option[H3]])
-      assertChild(LTT[Option[_ >: H4 <: H2]], LTT[Option[H1]])
+      assertNotChild(LTT[Option[? >: H4 <: H2]], LTT[Option[H3]])
+      assertChild(LTT[Option[? >: H4 <: H2]], LTT[Option[H1]])
 
       if (!IsScala3) {
         assertCompiles("val opt: Option[_ >: H4 <: H2] = None: Option[H5]")
       } else {
         assertCompiles("val opt: Option[_ >: H4 <: H2] = (None: Option[H5]): Option[H4]")
       }
-      assertChild(LTT[Option[H4]], LTT[Option[_ >: H4 <: H2]])
-      assertChild(LTT[Option[H2]], LTT[Option[_ >: H4 <: H2]])
+      assertChild(LTT[Option[H4]], LTT[Option[? >: H4 <: H2]])
+      assertChild(LTT[Option[H2]], LTT[Option[? >: H4 <: H2]])
       // this is counterintuitive but that's how Scala works, it ignores lower boundary in contravariant position
-      assertChild(LTT[Option[H5]], LTT[Option[_ >: H4 <: H2]])
+      assertChild(LTT[Option[H5]], LTT[Option[? >: H4 <: H2]])
     }
 
     "https://github.com/zio/izumi-reflect/issues/315 regression test 2.1.0-M1: IntegrationCheck[F] should not be related to IntegrationCheck[Identity]" in {
@@ -481,14 +481,14 @@ abstract class SharedLightTypeTagTest extends TagAssertions {
 
     "properly dealias and assign prefixes to existential types and wildcards" in {
       val withNothing = LTT[TestModel.With[Nothing]]
-      val with_ = LTT[TestModel.With[_]]
+      val with_ = LTT[TestModel.With[?]]
       assert(withNothing.debug().contains(": izumi.reflect.test.TestModel::With[=scala.Nothing]"))
       assert(withNothing.debug().contains("- izumi.reflect.test.TestModel::With[=scala.Nothing]"))
       assert(with_.debug().contains(": izumi.reflect.test.TestModel::With[=?]"))
       assert(with_.debug().contains("- izumi.reflect.test.TestModel::With[=?]"))
 
-      val list_ = LTT[List[_]]
-      val immutableList_ = LTT[List[_]]
+      val list_ = LTT[List[?]]
+      val immutableList_ = LTT[List[?]]
       assertChild(LTT[List[Int]], immutableList_)
       assertChild(LTT[scala.collection.immutable.List[Int]], list_)
       assertChild(list_, immutableList_)

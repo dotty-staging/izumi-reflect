@@ -158,7 +158,7 @@ abstract class SharedLightTypeTagProgressionTest extends TagAssertions with TagP
       }
 
       //      val debug1 = LTT[List[_]].debug()
-      val debug1 = PlatformSpecific.fromRuntime[List[_]].debug()
+      val debug1 = PlatformSpecific.fromRuntime[List[?]].debug()
 
       assert(!debug1.contains("scala.List"))
       assert(!debug1.contains("package::List"))

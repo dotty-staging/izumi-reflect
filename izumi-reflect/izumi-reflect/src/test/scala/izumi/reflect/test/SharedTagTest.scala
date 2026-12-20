@@ -95,9 +95,9 @@ abstract class SharedTagTest extends AnyWordSpec with XY[String] with TagAsserti
       assert(Tag[Int].tag == fromRuntime[Int])
       assert(Tag[Set[String]].tag == fromRuntime[Set[String]])
       assert(Tag[Map[Boolean, Double]].tag == fromRuntime[Map[Boolean, Double]])
-      assert(Tag[_ => Unit].tag == fromRuntime[_ => Unit])
-      assert(Tag[Unit => _].tag == fromRuntime[Unit => _])
-      assert(Tag[_ => _].tag == fromRuntime[_ => _])
+      assert(Tag[? => Unit].tag == fromRuntime[? => Unit])
+      assert(Tag[Unit => ?].tag == fromRuntime[Unit => ?])
+      assert(Tag[? => ?].tag == fromRuntime[? => ?])
 
       assert(Tag[Any].tag == fromRuntime[Any])
       assert(Tag[Nothing].tag == fromRuntime[Nothing])
@@ -106,7 +106,7 @@ abstract class SharedTagTest extends AnyWordSpec with XY[String] with TagAsserti
 
       assert(Tag[With[Any]].tag == fromRuntime[With[Any]])
       assert(Tag[With[Nothing]].tag == fromRuntime[With[Nothing]])
-      assert(Tag[With[_]].tag == fromRuntime[With[_]])
+      assert(Tag[With[?]].tag == fromRuntime[With[?]])
 
       assert(Tag[Int & String].tag == fromRuntime[Int & String])
 
@@ -595,7 +595,7 @@ abstract class SharedTagTest extends AnyWordSpec with XY[String] with TagAsserti
         def map[B](f: A => B): ZIO[R, E, B] = new ZIO(f)
         def toLayer[A1 >: A: Tag]: ZLayer[R, E, Has[A1]] = new ZLayer(Tag[Has[A1]])
       }
-      class ZLayer[-R, +E, +A](val t: Tag[_ <: A])
+      class ZLayer[-R, +E, +A](val t: Tag[? <: A])
       final class Has[X]
 
       type UIO[T] = ZIO[Any, Nothing, T]
@@ -641,8 +641,8 @@ abstract class SharedTagTest extends AnyWordSpec with XY[String] with TagAsserti
     }
 
     "return expected class tag" in {
-      assert(Tag[List[_] & Set[_]].closestClass eq classOf[scala.collection.immutable.Iterable[_]])
-      assert(!Tag[List[_] & Set[_]].hasPreciseClass)
+      assert(Tag[List[?] & Set[?]].closestClass eq classOf[scala.collection.immutable.Iterable[?]])
+      assert(!Tag[List[?] & Set[?]].hasPreciseClass)
 
       assert(Tag[AnyVal].closestClass eq classOf[AnyVal])
       assert(!Tag[AnyVal].hasPreciseClass)
@@ -650,7 +650,7 @@ abstract class SharedTagTest extends AnyWordSpec with XY[String] with TagAsserti
       assert(Tag[String].closestClass ne classOf[AnyVal])
       assert(!Tag[String & Int].hasPreciseClass)
 
-      assert(Tag[List[Int]].closestClass eq classOf[List[_]])
+      assert(Tag[List[Int]].closestClass eq classOf[List[?]])
       assert(Tag[List[Int]].hasPreciseClass)
       assert(Tag[H1].hasPreciseClass)
 
@@ -1001,15 +1001,15 @@ abstract class SharedTagTest extends AnyWordSpec with XY[String] with TagAsserti
     }
 
     "combining with wildcards is supported" in {
-      def tag[F[_]: TagK]: Tag[OptionT[F, _ <: Int]] = Tag[OptionT[F, _ <: Int]]
+      def tag[F[_]: TagK]: Tag[OptionT[F, ? <: Int]] = Tag[OptionT[F, ? <: Int]]
 
       val t1 = tag[Set]
       val t2 = tag[List]
       val t3 = tag[* => Int]
 
-      assertSameStrict(t1.tag, Tag[OptionT[Set, _ <: Int]].tag)
-      assertSameStrict(t2.tag, Tag[OptionT[List, _ <: Int]].tag)
-      assertSameStrict(t3.tag, Tag[OptionT[* => Int, _ <: Int]].tag)
+      assertSameStrict(t1.tag, Tag[OptionT[Set, ? <: Int]].tag)
+      assertSameStrict(t2.tag, Tag[OptionT[List, ? <: Int]].tag)
+      assertSameStrict(t3.tag, Tag[OptionT[* => Int, ? <: Int]].tag)
     }
 
     "other type members' bounds are not malformed when resolving parameters in structural types" in {

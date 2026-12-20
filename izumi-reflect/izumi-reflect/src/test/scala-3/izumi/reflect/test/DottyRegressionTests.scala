@@ -35,7 +35,7 @@ object DottyRegressionTests {
     }
     trait Has[A]
     object Has {
-      implicit final class HasSyntax[Self <: Has[_]](private val self: Self) extends AnyVal {
+      implicit final class HasSyntax[Self <: Has[?]](private val self: Self) extends AnyVal {
         def get[B](implicit ev: Self <:< Has[B], tagged: Tag[B]): B = ???
       }
     }
