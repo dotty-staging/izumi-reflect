@@ -424,14 +424,14 @@ abstract class SharedLightTypeTagTest extends TagAssertions {
       assertChild(LTT[Option[H3]], LTT[Option[? >: H4 <: H2]])
       assertNotChild(LTT[Option[H1]], LTT[Option[? >: H4 <: H2]])
 
-      assertTypeError("val o: Option[H3] = None: Option[_ >: H4 <: H2]")
+      assertTypeError("val o: Option[H3] = None: Option[? >: H4 <: H2]")
       assertNotChild(LTT[Option[? >: H4 <: H2]], LTT[Option[H3]])
       assertChild(LTT[Option[? >: H4 <: H2]], LTT[Option[H1]])
 
       if (!IsScala3) {
-        assertCompiles("val opt: Option[_ >: H4 <: H2] = None: Option[H5]")
+        assertCompiles("val opt: Option[? >: H4 <: H2] = None: Option[H5]")
       } else {
-        assertCompiles("val opt: Option[_ >: H4 <: H2] = (None: Option[H5]): Option[H4]")
+        assertCompiles("val opt: Option[? >: H4 <: H2] = (None: Option[H5]): Option[H4]")
       }
       assertChild(LTT[Option[H4]], LTT[Option[? >: H4 <: H2]])
       assertChild(LTT[Option[H2]], LTT[Option[? >: H4 <: H2]])
