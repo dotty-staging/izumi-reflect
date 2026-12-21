@@ -36,7 +36,7 @@ trait AnyTag extends Serializable {
     * Only if `tag.hasPreciseClass` returns true
     * it may be safe to reflect on `closestClass`
     */
-  def closestClass: Class[_]
+  def closestClass: Class[?]
 
   final def hasPreciseClass: Boolean = {
     try tag.shortName == closestClass.getSimpleName
@@ -98,7 +98,7 @@ trait AnyTag extends Serializable {
 )
 trait Tag[T <: AnyKind] extends AnyTag {
   def tag: LightTypeTag
-  def closestClass: Class[_]
+  def closestClass: Class[?]
 
   override final def toString: String = s"Tag[$tag]"
 }
@@ -116,10 +116,10 @@ object Tag {
 
   @inline def apply[T <: AnyKind: Tag]: Tag[T] = implicitly
 
-  def apply[T <: AnyKind](cls: Class[_], tag0: LightTypeTag): Tag[T] = {
+  def apply[T <: AnyKind](cls: Class[?], tag0: LightTypeTag): Tag[T] = {
     new Tag[T] {
       override val tag: LightTypeTag = tag0
-      override val closestClass: Class[_] = cls
+      override val closestClass: Class[?] = cls
     }
   }
 
@@ -132,19 +132,19 @@ object Tag {
     *     Tag.appliedTag(TagK3[T].tag, List(Tag[A0].tag, TagK[K].tag, Tag[A1].tag))
     * }}}
     */
-  def appliedTag[R <: AnyKind](tag: Tag[_], args: List[LightTypeTag]): Tag[R] = {
+  def appliedTag[R <: AnyKind](tag: Tag[?], args: List[LightTypeTag]): Tag[R] = {
     Tag(tag.closestClass, tag.tag.combine(args: _*))
   }
 
-  def appliedTagNonPos[R <: AnyKind](tag: Tag[_], args: List[Option[LightTypeTag]]): Tag[R] = {
+  def appliedTagNonPos[R <: AnyKind](tag: Tag[?], args: List[Option[LightTypeTag]]): Tag[R] = {
     Tag(tag.closestClass, tag.tag.combineNonPos(args: _*))
   }
 
-  def appliedTagNonPosAux[R <: AnyKind](cls: Class[_], ctor: LightTypeTag, args: List[Option[LightTypeTag]]): Tag[R] = {
+  def appliedTagNonPosAux[R <: AnyKind](cls: Class[?], ctor: LightTypeTag, args: List[Option[LightTypeTag]]): Tag[R] = {
     Tag(cls, ctor.combineNonPos(args: _*))
   }
 
-  def unionTag[R <: AnyKind](lubClass: Class[_], union: List[LightTypeTag]): Tag[R] = {
+  def unionTag[R <: AnyKind](lubClass: Class[?], union: List[LightTypeTag]): Tag[R] = {
     Tag(lubClass, LightTypeTag.unionType(union))
   }
 
@@ -157,7 +157,7 @@ object Tag {
     * }}}
     */
   def refinedTag[R <: AnyKind](
-    lubClass: Class[_],
+    lubClass: Class[?],
     intersection: List[LightTypeTag],
     structType: LightTypeTag,
     additionalTypeMembers: Map[String, LightTypeTag]
@@ -176,13 +176,13 @@ object Tag {
 type HKTag[T <: AnyKind] = Tag[T]
 
 object HKTag {
-  def apply[T](cls: Class[_], lightTypeTag: LightTypeTag): Tag[T] = Tag(cls, lightTypeTag)
+  def apply[T](cls: Class[?], lightTypeTag: LightTypeTag): Tag[T] = Tag(cls, lightTypeTag)
 
-  def appliedTag[R <: AnyKind](tag: Tag[_], args: List[LightTypeTag]): Tag[R] = Tag.appliedTag(tag, args)
+  def appliedTag[R <: AnyKind](tag: Tag[?], args: List[LightTypeTag]): Tag[R] = Tag.appliedTag(tag, args)
 
-  def appliedTagNonPos[R <: AnyKind](tag: Tag[_], args: List[Option[LightTypeTag]]): Tag[R] = Tag.appliedTagNonPos(tag, args)
+  def appliedTagNonPos[R <: AnyKind](tag: Tag[?], args: List[Option[LightTypeTag]]): Tag[R] = Tag.appliedTagNonPos(tag, args)
 
-  def appliedTagNonPosAux[R](cls: Class[_], ctor: LightTypeTag, args: List[Option[LightTypeTag]]): Tag[R] = Tag.appliedTagNonPosAux(cls, ctor, args)
+  def appliedTagNonPosAux[R](cls: Class[?], ctor: LightTypeTag, args: List[Option[LightTypeTag]]): Tag[R] = Tag.appliedTagNonPosAux(cls, ctor, args)
 }
 
 /**
@@ -261,7 +261,7 @@ type TagK22[K[_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _]]
 // So we resort to weak type parameters and pointer equality
 trait WeakTag[T <: AnyKind] extends AnyTag {
   def tag: LightTypeTag
-  def closestClass: Class[_]
+  def closestClass: Class[?]
 
   override final def toString: String = s"WeakTag[$tag]"
 }
@@ -269,10 +269,10 @@ trait WeakTag[T <: AnyKind] extends AnyTag {
 object WeakTag extends WeakTagInstances1 {
   @inline def apply[T <: AnyKind: WeakTag]: WeakTag[T] = implicitly
 
-  def apply[T <: AnyKind](cls: Class[_], l: LightTypeTag): WeakTag[T] = {
+  def apply[T <: AnyKind](cls: Class[?], l: LightTypeTag): WeakTag[T] = {
     new WeakTag[T] {
       override val tag: LightTypeTag = l
-      override val closestClass: Class[_] = cls
+      override val closestClass: Class[?] = cls
     }
   }
 
